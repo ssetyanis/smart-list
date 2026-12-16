@@ -18,6 +18,7 @@ const BULAN_PENDEK = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul",
 // "state" adalah satu objek yang menyimpan SEMUA data aplikasi.
 const DATA_AWAL = {
   sudahOnboarding: false,
+  nama: "Pengguna",
   anggaran: 0,
   ingatkan: true,
   modeHemat: true,
@@ -261,8 +262,7 @@ function setToggle(id, hidup) {
   $(id).setAttribute("aria-checked", String(hidup));
 }
 function renderProfil() {
-  $("pNama").textContent = CONFIG.namaPengguna;
-  $("pEmail").textContent = CONFIG.email;
+$("pNama").textContent = state.nama;
   setToggle("tglHemat", state.modeHemat);
 }
 function renderAtur() {
@@ -404,9 +404,20 @@ function toast(teks) {
 
 // ===== BAGIAN 17: PENANGANAN KLIK DAN KETIKAN =====
 function jalankanAksi(nama, id, el) {
+  
   switch (nama) {
     case "mulai":
       state.sudahOnboarding = true; simpanData(); keTab("home"); break;
+          case "ubahNama": {
+      const baru = prompt("Masukkan namamu:", state.nama);
+      if (baru !== null && baru.trim() !== "") {
+        state.nama = baru.trim().slice(0, 20);
+        simpanData();
+        renderLayarAktif();
+        toast("Nama disimpan");
+      }
+      break;
+    }
     case "centang": {
       const b = cariBarang(id);
       if (!b) { break; }
