@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<!-- ===== BAGIAN 1: KEPALA DOKUMEN (HEAD) ===== -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1F4D36">
+  <title>Smart List</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+<!-- ===== BAGIAN 2: LAYAR 1 - LOADING ===== -->
+<section class="screen center-col" id="loading">
+  <span class="splash-icon" data-icon="wallet" data-size="120" data-stroke="3"></span>
+  <h1 class="display">Smart List</h1>
+  <p class="tagline">Pengeluaran lebih bijak,<br>Hemat lebih banyak!</p>
+  <div class="mini-progress"><div class="mini-progress-fill" id="loadFill"></div></div>
+</section>
+
+<!-- ===== BAGIAN 3: LAYAR 2 - ONBOARDING ===== -->
+<section class="screen" id="onboarding">
+  <div class="grow center-col">
+    <svg class="piggy" viewBox="0 0 200 200" aria-hidden="true">
+      <g fill="#CFE5D0" stroke="#1F4D36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M18.5 108 C4.5 104 4.5 122 16.5 124" fill="none"/>
+        <rect x="49.5" y="164" width="24" height="30" rx="8"/>
+        <rect x="126.5" y="164" width="24" height="30" rx="8"/>
+        <ellipse cx="100" cy="118" rx="82" ry="56"/>
+        <polygon points="117.5,72 136.5,48 148.5,82"/>
+        <ellipse cx="174.5" cy="124" rx="16" ry="20"/>
+        <line x1="77.5" y1="68" x2="117.5" y2="68" fill="none"/>
+      </g>
+      <circle cx="169.5" cy="124" r="2.5" fill="#1F4D36"/>
+      <circle cx="179.5" cy="124" r="2.5" fill="#1F4D36"/>
+      <circle cx="140.5" cy="104" r="4" fill="#1F4D36"/>
+      <circle cx="100" cy="28" r="24" fill="#F2C14E" stroke="#1F4D36" stroke-width="3"/>
+      <text x="100" y="37" text-anchor="middle" font-size="26" font-weight="700" fill="#1F4D36"
+            font-family="Poppins, sans-serif">$</text>
+    </svg>
+    <h2 class="title-lg">Kelola Anggaran<br>dengan Mudah</h2>
+    <p class="muted-lg">Rencanakan belanja,<br>kontrol pengeluaranmu.</p>
+  </div>
+  <div class="dots"><span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+  <button class="btn" data-aksi="mulai">Mulai</button>
+</section>
+
+<!-- ===== BAGIAN 4: LAYAR 3 - HOME ===== -->
+<section class="screen" id="home">
+  <header class="home-head">
+    <h1 class="brand">Smart List</h1>
+    <button class="icon-btn bell" data-go="notifikasi" aria-label="Notifikasi">
+      <span data-icon="bell"></span><span class="bell-dot" id="bellDot" hidden></span>
+    </button>
+  </header>
+
+  <div class="card-budget" data-go="ringkasan">
+    <p class="card-label">Anggaran Bulan Ini</p>
+    <p class="card-amount" id="homeBudget">Rp0</p>
+    <div id="homeProgress">
+      <div class="bar"><div class="bar-fill" id="homeBar"></div></div>
+      <div class="bar-stats"><span id="homeTerpakai"></span><span id="homeSisa"></span></div>
+    </div>
+    <button class="btn btn-small" id="btnAturHome" data-go="atur">Atur Anggaran</button>
+  </div>
+
+  <div class="section-head">
+    <h2>Daftar Kebutuhan</h2>
+    <button class="btn-pill" data-go="tambah"><span data-icon="plus" data-size="16"></span>Tambah</button>
+  </div>
+  <div id="homeList"></div>
+  <div class="empty" id="homeEmpty" hidden>
+    <span data-icon="basket" data-size="64" data-stroke="2"></span>
+    <p class="empty-title">Belum ada kebutuhan</p>
+    <p class="empty-text">Tambahkan barang yang ingin<br>kamu beli bulan ini.</p>
+    <button class="btn" data-go="tambah">Tambah Kebutuhan Pertama</button>
+  </div>
+  <button class="link" id="homeLihat" data-tab="kebutuhan" hidden>Lihat Semua</button>
+</section>
+
+<!-- ===== BAGIAN 5: LAYAR 4 - ATUR ANGGARAN ===== -->
+<section class="screen" id="atur">
+  <div class="appbar">
+    <button class="icon-btn" data-back aria-label="Kembali"><span data-icon="chevron-left"></span></button>
+    <h2>Atur Anggaran</h2><span></span>
+  </div>
+  <div class="hero">
+    <span data-icon="wallet" data-size="80" data-stroke="3"></span>
+    <h3 class="hero-title">Berapa anggaran bulan ini?</h3>
+    <p class="muted">Kamu bisa mengubahnya kapan saja.</p>
+  </div>
+  <label class="label" for="aturInput">Nominal Anggaran</label>
+  <div class="input-wrap">
+    <span class="prefix">Rp</span>
+    <input class="input pad-prefix" id="aturInput" type="text" inputmode="numeric"
+           placeholder="Contoh: 200.000" autocomplete="off">
+  </div>
+  <p class="error" id="errAtur" hidden><span data-icon="alert-circle" data-size="16"></span>Nominal anggaran wajib diisi!</p>
+  <div class="chips">
+    <button class="chip" data-aksi="chip" data-nilai="100000">Rp100.000</button>
+    <button class="chip" data-aksi="chip" data-nilai="200000">Rp200.000</button>
+    <button class="chip" data-aksi="chip" data-nilai="300000">Rp300.000</button>
+  </div>
+  <div class="toggle-row">
+    <span>Ingatkan saat terpakai 80%</span>
+    <button class="toggle" id="tglIngatkan" data-aksi="toggleIngatkan" role="switch" aria-label="Ingatkan"><span class="knob"></span></button>
+  </div>
+  <button class="btn" data-aksi="simpanAnggaran">Simpan Anggaran</button>
+</section>
+
+<!-- ===== BAGIAN 6: LAYAR 5 - TAMBAH BARANG ===== -->
+<section class="screen" id="tambah">
+  <div class="appbar">
+    <button class="icon-btn" data-back aria-label="Kembali"><span data-icon="chevron-left"></span></button>
+    <h2>Tambah Barang</h2><span></span>
+  </div>
+  <div class="hero-small"><span data-icon="box" data-size="64" data-stroke="3"></span></div>
+
+  <label class="label" for="inName">Nama Barang</label>
+  <input class="input" id="inName" type="text" placeholder="Contoh: Telur" maxlength="40" autocomplete="off">
+  <p class="error" id="errName" hidden><span data-icon="alert-circle" data-size="16"></span>Nama barang wajib diisi!</p>
+
+  <p class="label">Jumlah</p>
+  <div class="stepper">
+    <button class="step-btn" data-aksi="qtyMinus" aria-label="Kurangi"><span data-icon="minus" data-size="20"></span></button>
+    <span id="qtyVal">1</span>
+    <button class="step-btn" data-aksi="qtyPlus" aria-label="Tambah"><span data-icon="plus" data-size="20"></span></button>
+  </div>
+
+  <label class="label" for="inCat">Kategori (opsional)</label>
+  <div class="select-wrap">
+    <select class="input" id="inCat">
+      <option value="">Pilih kategori</option>
+      <option>Makanan</option>
+      <option>Minuman</option>
+      <option>Kebersihan</option>
+      <option>Skincare</option>
+      <option>Lainnya</option>
+    </select>
+    <span class="select-icon" data-icon="chevron-down" data-size="20"></span>
+  </div>
+
+  <label class="label" for="inEst">Estimasi Harga (opsional)</label>
+  <div class="input-wrap">
+    <span class="prefix">Rp</span>
+    <input class="input pad-prefix" id="inEst" type="text" inputmode="numeric" placeholder="Boleh dikosongkan" autocomplete="off">
+  </div>
+  <p class="helper">Harga asli dicatat nanti, saat<br>barangnya sudah dibeli.</p>
+  <button class="btn" data-aksi="simpanBarang">Simpan</button>
+</section>
+
+<!-- ===== BAGIAN 7: LAYAR 6 - KEBUTUHAN ===== -->
+<section class="screen" id="kebutuhan">
+  <div class="appbar"><span></span><h2>Kebutuhan</h2><span></span></div>
+  <div class="summary">
+    <div><p class="sum-label">Sudah dibeli</p><p class="sum-value" id="kSudah">0 dari 0</p></div>
+    <div class="right"><p class="sum-label">Terpakai</p><p class="sum-value" id="kTerpakai">Rp0</p></div>
+  </div>
+  <div class="section-head">
+    <h2>Daftar Belanja</h2>
+    <button class="btn-pill" data-go="tambah"><span data-icon="plus" data-size="16"></span>Tambah</button>
+  </div>
+  <div id="kList"></div>
+  <div class="hint" id="kHint" hidden>
+    <span data-icon="lightbulb"></span>
+    <p>Ketuk lingkaran saat barang sudah dibeli untuk mencatat harga aslinya.</p>
+  </div>
+  <div class="empty" id="kEmpty" hidden>
+    <span data-icon="basket" data-size="64" data-stroke="2"></span>
+    <p class="empty-title">Belum ada kebutuhan</p>
+    <p class="empty-text">Tambahkan barang yang ingin<br>kamu beli bulan ini.</p>
+  </div>
+</section>
+
+<!-- ===== BAGIAN 8: LAYAR 7 - RINGKASAN BELANJA ===== -->
+<section class="screen" id="ringkasan">
+  <div class="appbar">
+    <button class="icon-btn" data-back aria-label="Kembali"><span data-icon="chevron-left"></span></button>
+    <h2>Ringkasan Belanja</h2><span></span>
+  </div>
+  <div class="donut-wrap">
+    <svg class="donut" viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="donut-track" cx="100" cy="100" r="86"/>
+      <circle class="donut-bar" id="donutBar" cx="100" cy="100" r="86" transform="rotate(-90 100 100)"/>
+    </svg>
+    <div class="donut-center">
+      <p class="donut-pct" id="donutPct">0%</p>
+      <p class="donut-sub">dari anggaran</p>
+    </div>
+  </div>
+  <div class="legend">
+    <div class="legend-row"><span class="dot-legend dark"></span><span>Terpakai</span><strong id="rTerpakai">Rp0</strong></div>
+    <div class="legend-row"><span class="dot-legend pastel"></span><span>Sisa</span><strong id="rSisa">Rp0</strong></div>
+  </div>
+  <div class="info-card"><span data-icon="lightbulb"></span><p id="rPesan"></p></div>
+  <button class="btn btn-outline" data-tab="pengeluaran">Lihat Detail</button>
+</section>
+
+<!-- ===== BAGIAN 9: LAYAR 8 - PENGELUARAN ===== -->
+<section class="screen" id="pengeluaran">
+  <div class="appbar">
+    <button class="icon-btn" data-back aria-label="Kembali"><span data-icon="chevron-left"></span></button>
+    <h2>Riwayat Pengeluaran</h2><span></span>
+  </div>
+  <div class="month-bar"><span data-icon="calendar" data-size="20"></span><span id="pBulan"></span></div>
+  <div class="stat-row">
+    <div class="stat-card"><p>Barang dibeli</p><strong id="pPcs">0 pcs</strong></div>
+    <div class="stat-card"><p>Total keluar</p><strong id="pTotal">Rp0</strong></div>
+  </div>
+  <h3 class="sub-title">Rincian</h3>
+  <div id="pList"></div>
+  <div class="empty" id="pEmpty" hidden>
+    <p class="empty-title">Belum ada pengeluaran</p>
+    <p class="empty-text">Ketuk lingkaran di daftar kebutuhan<br>saat barang sudah dibeli.</p>
+  </div>
+</section>
+
+<!-- ===== BAGIAN 10: LAYAR 9 - PROFIL ===== -->
+<section class="screen" id="profil">
+  <div class="appbar">
+    <button class="icon-btn" data-back aria-label="Kembali"><span data-icon="chevron-left"></span></button>
+    <h2>Profil</h2><span></span>
+  </div>
+  <div class="avatar"><span data-icon="user" data-size="56" data-stroke="2.5"></span></div>
+  <h3 class="p-name" id="pNama"></h3>
+  <p class="muted center" id="pEmail"></p>
+  <div class="menu">
+    <button class="menu-item" data-go="atur"><span data-icon="settings"></span><span class="menu-text">Pengaturan Anggaran</span><span data-icon="chevron-right" data-size="20"></span></button>
+    <button class="menu-item" data-go="notifikasi"><span data-icon="bell"></span><span class="menu-text">Notifikasi</span><span data-icon="chevron-right" data-size="20"></span></button>
+    <div class="menu-item"><span data-icon="leaf"></span><span class="menu-text">Mode Hemat</span>
+      <button class="toggle" id="tglHemat" data-aksi="toggleHemat" role="switch" aria-label="Mode Hemat"><span class="knob"></span></button></div>
+    <button class="menu-item" data-aksi="tentang"><span data-icon="info"></span><span class="menu-text">Tentang Aplikasi</span></button>
+    <button class="menu-item last" data-aksi="keluar"><span data-icon="logout"></span><span class="menu-text">Keluar</span></button>
+  </div>
+</section>
+
+<!-- ===== BAGIAN 11: LAYAR 10 - NOTIFIKASI ===== -->
+<section class="screen" id="notifikasi">
+  <div class="appbar">
+    <button class="icon-btn" data-back aria-label="Kembali"><span data-icon="chevron-left"></span></button>
+    <h2>Notifikasi</h2><span></span>
+  </div>
+  <div id="nList"></div>
+</section>
+
+<!-- ===== BAGIAN 12: MENU BAWAH ===== -->
+<nav id="nav" class="hidden">
+  <button class="nav-item" data-tab="home"><span data-icon="home"></span><span>Home</span></button>
+  <button class="nav-item" data-tab="kebutuhan"><span data-icon="clipboard-list"></span><span>Kebutuhan</span></button>
+  <button class="nav-item" data-tab="pengeluaran"><span data-icon="bar-chart"></span><span>Pengeluaran</span></button>
+  <button class="nav-item" data-tab="profil"><span data-icon="user"></span><span>Profil</span></button>
+</nav>
+
+<!-- ===== BAGIAN 13: KOTAK CATAT PENGELUARAN, DIALOG, DAN TOAST ===== -->
+<div class="backdrop" id="sheetBackdrop">
+  <div class="sheet" role="dialog" aria-label="Catat Pengeluaran">
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title">Catat Pengeluaran</h3>
+    <div class="pill" id="sheetNama">Barang</div>
+    <p class="label">Jumlah dibeli</p>
+    <div class="stepper">
+      <button class="step-btn" data-aksi="sheetMinus" aria-label="Kurangi"><span data-icon="minus" data-size="20"></span></button>
+      <span id="sheetQty">1</span>
+      <button class="step-btn" data-aksi="sheetPlus" aria-label="Tambah"><span data-icon="plus" data-size="20"></span></button>
+    </div>
+    <label class="label" for="sheetHarga">Harga sebenarnya (total)</label>
+    <div class="input-wrap">
+      <span class="prefix">Rp</span>
+      <input class="input pad-prefix" id="sheetHarga" type="text" inputmode="numeric" placeholder="Contoh: 27.000" autocomplete="off">
+    </div>
+    <p class="error" id="errHarga" hidden><span data-icon="alert-circle" data-size="16"></span>Harga wajib diisi!</p>
+    <button class="btn" data-aksi="simpanPengeluaran">Simpan Pengeluaran</button>
+    <button class="link gray" data-aksi="tutupSheet">Batal</button>
+  </div>
+</div>
+
+<div class="backdrop center" id="dialogBackdrop">
+  <div class="dialog" role="alertdialog">
+    <h3 id="dlgJudul"></h3>
+    <p id="dlgIsi"></p>
+    <div class="dlg-actions">
+      <button class="btn-ghost" id="dlgBatal" data-aksi="dlgBatal">Batal</button>
+      <button class="btn-solid" id="dlgOk" data-aksi="dlgOk">Ya</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>
